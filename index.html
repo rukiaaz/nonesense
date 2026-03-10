@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAGRUGBYPH</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & ROOT ──────────────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --cream: #F4EFE6;
+  --dark:  #0D0C0A;
+  --mid:   #1C1A16;
+  --muted: #8A8578;
+  --accent:#C8F000;
+  --red:   #D93D2A;
+  --border: rgba(255,255,255,0.08);
+  --ff-serif: 'Cormorant Garamond', Georgia, serif;
+  --ff-sans:  'Inter', system-ui, sans-serif;
+}
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--ff-sans);
+  background: var(--dark);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─────────────────────────────────────────────────── */
+.cur {
+  position: fixed; z-index: 9999; pointer-events: none;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--cream); mix-blend-mode: difference;
+  transform: translate(-50%,-50%);
+  transition: width .25s, height .25s, opacity .25s;
+}
+.cur-ring {
+  position: fixed; z-index: 9998; pointer-events: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(244,239,230,0.4);
+  transform: translate(-50%,-50%);
+  transition: width .4s ease, height .4s ease, transform .08s linear, border-color .3s;
+}
+body:has(a:hover) .cur-ring,
+body:has(button:hover) .cur-ring,
+body:has(.hover-grow:hover) .cur-ring { width:70px; height:70px; border-color:var(--accent); }
+body:has(a:hover) .cur { background:var(--accent); }
+
+/* ─── LOADER ────────────────────────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0; z-index: 9000;
+  background: var(--dark);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 32px;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+#loader.hidden { opacity:0; visibility:hidden; }
+.loader-logo {
+  font-family: var(--ff-serif);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--cream);
+  opacity: 0;
+  animation: loaderFade 1s .2s both;
+}
+.loader-logo em { font-style: italic; color: var(--accent); }
+.loader-bar-wrap { width: 200px; height: 1px; background: rgba(255,255,255,0.1); }
+.loader-bar { height: 1px; background: var(--cream); width: 0; animation: loadBar 1.4s .5s cubic-bezier(.4,0,.2,1) both; }
+@keyframes loadBar { to { width: 100%; } }
+@keyframes loaderFade { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: none; } }
+
+/* ─── NAV ───────────────────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+  padding: 0 48px;
+  height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  mix-blend-mode: normal;
+}
+nav::after {
+  content: '';
+  position: absolute; bottom: 0; left: 48px; right: 48px;
+  height: 1px; background: var(--border);
+  transition: opacity .4s;
+}
+.nav-logo {
+  font-family: var(--ff-serif);
+  font-size: 1.25rem; font-weight: 300; letter-spacing: .25em;
+  color: var(--cream); text-decoration: none;
+  transition: color .3s;
+}
+.nav-logo em { font-style: italic; }
+.nav-center {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 40px; list-style: none;
+}
+.nav-center a {
+  font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(244,239,230,0.55); text-decoration: none;
+  transition: color .3s;
+}
+.nav-center a:hover { color: var(--cream); }
+.nav-right { display: flex; align-items: center; gap: 24px; }
+.cart-pill {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(244,239,230,0.55); background: none; border: none;
+  cursor: pointer; transition: color .3s;
+}
+.cart-pill:hover { color: var(--cream); }
+.cart-badge {
+  background: var(--accent); color: var(--dark);
+  width: 18px; height: 18px; border-radius: 50%;
+  font-size: .65rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.cart-badge.pop { animation: cartPop .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes cartPop { 0%,100%{transform:scale(1);} 50%{transform:scale(1.6);} }
+
+/* ─── HERO ──────────────────────────────────────────────────────────── */
+#hero {
+  height: 100vh; position: relative;
+  display: flex; align-items: flex-end;
+  overflow: hidden;
+}
+.hero-media {
+  position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1800&q=90') center/cover;
+  transform-origin: center;
+  animation: heroScale 18s ease-in-out infinite alternate;
+}
+@keyframes heroScale { from { transform:scale(1); } to { transform:scale(1.06); } }
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(13,12,10,0.1) 0%,
+    rgba(13,12,10,0.0) 40%,
+    rgba(13,12,10,0.7) 80%,
+    rgba(13,12,10,1) 100%
+  );
+}
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 0 48px 80px;
+  width: 100%;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.hero-headline {
+  font-family: var(--ff-serif);
+  font-size: clamp(4.5rem, 11vw, 10rem);
+  font-weight: 300; line-height: .9;
+  letter-spacing: -.02em;
+}
+.hero-headline em { font-style: italic; color: var(--accent); }
+.hero-meta {
+  max-width: 280px; text-align: right;
+  display: flex; flex-direction: column; gap: 20px;
+  padding-bottom: 12px;
+}
+.hero-meta p {
+  font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(244,239,230,0.5); line-height: 1.8;
+}
+.hero-meta a {
+  font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--cream); text-decoration: none;
+  border-bottom: 1px solid rgba(244,239,230,0.3);
+  padding-bottom: 3px; display: inline-block;
+  transition: border-color .3s, color .3s;
+}
+.hero-meta a:hover { color: var(--accent); border-color: var(--accent); }
+.hero-scroll-hint {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  z-index: 3;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, transparent, var(--cream));
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine { 0%,100%{transform:scaleY(1);opacity:.4;} 50%{transform:scaleY(1.3);opacity:1;} }
+.scroll-text {
+  font-size: .6rem; letter-spacing: .25em; text-transform: uppercase;
+  color: rgba(244,239,230,0.35); writing-mode: vertical-rl;
+}
+
+/* ─── MARQUEE BAND ──────────────────────────────────────────────────── */
+.marquee-band {
+  height: 52px; overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  background: var(--dark);
+}
+.marquee-track {
+  display: flex; gap: 0;
+  animation: marqueeRun 30s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track.rev { animation-direction: reverse; animation-duration: 24s; }
+.marquee-item {
+  font-family: var(--ff-serif);
+  font-size: 1rem; font-weight: 300;
+  letter-spacing: .2em;
+  color: rgba(244,239,230,0.35);
+  padding: 0 48px;
+}
+.marquee-item span { color: var(--accent); font-style: italic; margin: 0 6px; }
+@keyframes marqueeRun { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+/* ─── SECTION SHELL ─────────────────────────────────────────────────── */
+.section { padding: 120px 48px; }
+.section-label {
+  font-size: .65rem; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 20px; display: block;
+}
+.section-title {
+  font-family: var(--ff-serif);
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 300; line-height: 1; letter-spacing: -.01em;
+}
+.section-title em { font-style: italic; }
+
+/* ─── ACTION — HORIZONTAL PHOTO STRIP ──────────────────────────────── */
+#action { padding: 0; background: var(--dark); }
+.action-header { padding: 80px 48px 40px; display: flex; align-items: flex-end; justify-content: space-between; }
+.action-header .section-title { max-width: 500px; }
+.action-sub { font-size: .78rem; letter-spacing: .08em; color: var(--muted); line-height: 1.8; max-width: 260px; text-align: right; }
+
+.hscroll-wrap { overflow: hidden; position: relative; }
+.hscroll-track {
+  display: flex; gap: 3px;
+  width: max-content;
+  animation: hPan 35s linear infinite;
+}
+.hscroll-track:hover { animation-play-state: paused; }
+@keyframes hPan { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+.hscroll-track.rev { animation-direction: reverse; animation-duration: 28s; }
+
+.hpic {
+  flex-shrink: 0; overflow: hidden;
+  position: relative;
+}
+.hpic img {
+  display: block; height: 100%; object-fit: cover;
+  transition: transform .8s cubic-bezier(.4,0,.2,1), filter .5s;
+  filter: grayscale(20%) brightness(0.88);
+}
+.hpic:hover img { transform: scale(1.06); filter: grayscale(0%) brightness(1); }
+.hpic-caption {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 40px 20px 16px;
+  background: linear-gradient(transparent, rgba(13,12,10,0.8));
+  font-size: .62rem; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(244,239,230,0.5);
+  opacity: 0; transition: opacity .3s;
+}
+.hpic:hover .hpic-caption { opacity: 1; }
+
+.row-a .hpic { height: 460px; width: 340px; }
+.row-b .hpic { height: 300px; }
+.row-b .hpic:nth-child(odd)  { width: 220px; }
+.row-b .hpic:nth-child(even) { width: 360px; }
+
+/* ─── ABOUT — SPLIT ─────────────────────────────────────────────────── */
+#about {
+  background: var(--mid);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+}
+.about-left {
+  padding: 120px 64px 120px 48px;
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; justify-content: center; gap: 32px;
+}
+.about-left p { font-size: 1rem; line-height: 1.9; color: rgba(244,239,230,0.65); }
+.about-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 16px;
+}
+.about-stat {
+  background: var(--mid); padding: 28px 20px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: background .3s;
+}
+.about-stat:hover { background: rgba(200,240,0,0.06); }
+.stat-n {
+  font-family: var(--ff-serif);
+  font-size: 2.8rem; font-weight: 300;
+  color: var(--cream); line-height: 1;
+}
+.stat-l { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+.about-right { position: relative; overflow: hidden; min-height: 600px; }
+.about-right-img {
+  position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1526232761682-d26e03ac148e?w=900&q=85') center/cover;
+  transition: transform .6s ease;
+}
+#about:hover .about-right-img { transform: scale(1.03); }
+.about-right-label {
+  position: absolute; bottom: 32px; right: 32px;
+  font-family: var(--ff-serif);
+  font-size: 5rem; font-weight: 300;
+  color: rgba(244,239,230,0.12);
+  line-height: 1; letter-spacing: -.03em;
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* ─── MERCH ──────────────────────────────────────────────────────────── */
+#merch { background: var(--dark); }
+.merch-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 64px;
+}
+.merch-header-right { text-align: right; }
+.merch-header-right p { font-size: .78rem; color: var(--muted); line-height: 1.8; max-width: 260px; }
+.merch-header-right a {
+  font-size: .7rem; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--cream); text-decoration: none;
+  border-bottom: 1px solid rgba(244,239,230,0.25); padding-bottom: 3px;
+  transition: color .3s, border-color .3s;
+}
+.merch-header-right a:hover { color: var(--accent); border-color: var(--accent); }
+
+.merch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.merch-card {
+  background: var(--dark); cursor: pointer;
+  transition: background .3s;
+  position: relative;
+  overflow: hidden;
+}
+.merch-card:hover { background: var(--mid); }
+.merch-card-img {
+  aspect-ratio: 3/4; overflow: hidden; position: relative;
+}
+.merch-card-img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: grayscale(15%) brightness(0.85);
+  transition: transform .7s cubic-bezier(.4,0,.2,1), filter .5s;
+}
+.merch-card:hover .merch-card-img img {
+  transform: scale(1.07);
+  filter: grayscale(0%) brightness(1);
+}
+.merch-pill {
+  position: absolute; top: 16px; left: 16px;
+  font-size: .6rem; letter-spacing: .15em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 2px;
+  z-index: 2;
+}
+.merch-pill.hot { background: var(--red); color: #fff; }
+.merch-pill.new { background: var(--accent); color: var(--dark); }
+.merch-pill.lim { background: rgba(244,239,230,0.12); color: var(--cream); }
+
+/* Stock progress line at top of card */
+.merch-stock-line {
+  position: absolute; top: 0; left: 0; height: 2px;
+  transition: width .5s ease;
+  z-index: 3;
+}
+
+.merch-card-body { padding: 24px 24px 28px; }
+.merch-card-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.merch-card-name {
+  font-family: var(--ff-serif);
+  font-size: 1.35rem; font-weight: 300; letter-spacing: .02em;
+}
+.merch-card-price {
+  font-size: .8rem; letter-spacing: .1em;
+  color: rgba(244,239,230,0.5);
+}
+.merch-card-sub {
+  font-size: .72rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px;
+}
+.merch-card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.merch-stock-txt {
+  font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+}
+.stock-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.stock-dot.in  { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,.5); animation: sdPulse 2s ease-in-out infinite; }
+.stock-dot.low { background: #fbbf24; box-shadow: 0 0 6px rgba(251,191,36,.5); animation: sdPulse 1.2s ease-in-out infinite; }
+.stock-dot.out { background: var(--red); }
+@keyframes sdPulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+.merch-cta {
+  font-size: .65rem; letter-spacing: .16em; text-transform: uppercase;
+  color: rgba(244,239,230,0.45);
+  display: flex; align-items: center; gap: 6px;
+  transition: color .3s;
+}
+.merch-card:hover .merch-cta { color: var(--accent); }
+.merch-cta-arrow { transition: transform .3s; }
+.merch-card:hover .merch-cta-arrow { transform: translateX(5px); }
+
+/* ─── HOW TO PLAY ────────────────────────────────────────────────────── */
+#howtoplay {
+  background: var(--cream); color: var(--dark);
+  padding: 120px 48px;
+}
+#howtoplay .section-label { color: rgba(13,12,10,0.4); }
+#howtoplay .section-title { color: var(--dark); }
+
+.rules-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: rgba(13,12,10,0.1);
+  border: 1px solid rgba(13,12,10,0.1);
+  margin-top: 64px;
+}
+.rule-card {
+  background: var(--cream); padding: 40px 36px;
+  border-right: none;
+  transition: background .3s;
+}
+.rule-card:hover { background: #ECE7DD; }
+.rule-num {
+  font-family: var(--ff-serif); font-size: 4rem; font-weight: 300;
+  color: rgba(13,12,10,0.1); line-height: 1; margin-bottom: 16px;
+  transition: color .3s;
+}
+.rule-card:hover .rule-num { color: rgba(13,12,10,0.2); }
+.rule-icon { font-size: 1.6rem; margin-bottom: 14px; display: block; }
+.rule-title {
+  font-family: var(--ff-serif); font-size: 1.4rem; font-weight: 400;
+  margin-bottom: 10px; color: var(--dark);
+}
+.rule-desc { font-size: .85rem; line-height: 1.75; color: rgba(13,12,10,0.55); }
+
+/* ─── JOIN ──────────────────────────────────────────────────────────── */
+#join {
+  position: relative; height: 80vh; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.join-bg {
+  position: absolute; inset: 0;
+  background: url('https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1800&q=85') center/cover;
+  animation: heroScale 20s ease-in-out infinite alternate;
+}
+.join-overlay {
+  position: absolute; inset: 0;
+  background: rgba(13,12,10,0.65);
+}
+.join-content {
+  position: relative; z-index: 2;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 32px;
+}
+.join-eyebrow {
+  font-size: .65rem; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--accent);
+}
+.join-title {
+  font-family: var(--ff-serif);
+  font-size: clamp(3.5rem, 8vw, 7.5rem);
+  font-weight: 300; line-height: .9;
+  letter-spacing: -.02em;
+}
+.join-title em { font-style: italic; }
+.join-sub { font-size: .85rem; color: rgba(244,239,230,0.55); max-width: 400px; line-height: 1.8; }
+.join-btns { display: flex; gap: 16px; }
+.btn {
+  font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+  padding: 14px 36px; border-radius: 2px; cursor: pointer;
+  text-decoration: none; transition: all .3s; display: inline-block;
+  font-family: var(--ff-sans);
+}
+.btn-light { background: var(--cream); color: var(--dark); border: none; }
+.btn-light:hover { background: var(--accent); transform: translateY(-2px); }
+.btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(244,239,230,0.35); }
+.btn-ghost:hover { border-color: var(--cream); transform: translateY(-2px); }
+
+/* ─── FOOTER ────────────────────────────────────────────────────────── */
+footer {
+  background: var(--dark); padding: 80px 48px 40px;
+  border-top: 1px solid var(--border);
+}
+.footer-top {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px; margin-bottom: 80px;
+}
+.footer-brand {
+  font-family: var(--ff-serif); font-size: 1.6rem; font-weight: 300;
+  letter-spacing: .2em; color: var(--cream); margin-bottom: 16px;
+  display: block;
+}
+.footer-brand em { font-style: italic; color: var(--accent); }
+.footer-tagline { font-size: .8rem; color: var(--muted); line-height: 1.7; max-width: 260px; }
+.footer-col-title { font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.footer-links a {
+  font-size: .82rem; color: rgba(244,239,230,0.45); text-decoration: none;
+  transition: color .25s;
+}
+.footer-links a:hover { color: var(--cream); }
+.footer-bottom {
+  border-top: 1px solid var(--border); padding-top: 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-copy { font-size: .68rem; letter-spacing: .08em; color: rgba(244,239,230,0.25); }
+.footer-accent { font-family: var(--ff-serif); font-style: italic; color: var(--accent); font-size: .68rem; }
+
+/* ─── CART DRAWER ────────────────────────────────────────────────────── */
+.cart-scrim {
+  position: fixed; inset: 0; background: rgba(13,12,10,0.6); z-index: 1000;
+  opacity: 0; pointer-events: none; transition: opacity .35s;
+}
+.cart-scrim.open { opacity: 1; pointer-events: all; }
+.cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 1001;
+  width: 420px; background: var(--mid);
+  border-left: 1px solid var(--border);
+  transform: translateX(100%); transition: transform .4s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+}
+.cart-drawer.open { transform: translateX(0); }
+.cart-head {
+  padding: 28px 32px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-head-title {
+  font-family: var(--ff-serif); font-size: 1.5rem; font-weight: 300;
+  letter-spacing: .08em;
+}
+.cart-close {
+  background: none; border: none; color: rgba(244,239,230,0.4);
+  cursor: pointer; font-size: .9rem; letter-spacing: .1em;
+  text-transform: uppercase; transition: color .2s;
+}
+.cart-close:hover { color: var(--cream); }
+.cart-body { flex: 1; overflow-y: auto; padding: 24px 32px; }
+.cart-empty {
+  height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; text-align: center;
+}
+.cart-empty-ico { font-size: 2.5rem; opacity: .4; }
+.cart-empty p { font-size: .8rem; color: var(--muted); letter-spacing: .06em; }
+.cart-line {
+  display: flex; gap: 16px; padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-line-img { width: 70px; height: 84px; overflow: hidden; border-radius: 2px; flex-shrink: 0; }
+.cart-line-img img { width: 100%; height: 100%; object-fit: cover; }
+.cart-line-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.cart-line-name { font-family: var(--ff-serif); font-size: 1.05rem; font-weight: 300; }
+.cart-line-meta { font-size: .7rem; color: var(--muted); letter-spacing: .06em; }
+.cart-line-price { font-size: .8rem; color: rgba(244,239,230,0.5); }
+.cart-line-rm { background: none; border: none; color: rgba(244,239,230,0.2); cursor: pointer; font-size: .75rem; align-self: flex-start; transition: color .2s; padding: 0; }
+.cart-line-rm:hover { color: var(--red); }
+.cart-foot { padding: 24px 32px; border-top: 1px solid var(--border); }
+.cart-sub-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.cart-sub-label { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.cart-sub-amount { font-family: var(--ff-serif); font-size: 1.5rem; font-weight: 300; }
+.cart-checkout-btn {
+  width: 100%; padding: 16px; background: var(--cream); color: var(--dark);
+  border: none; cursor: pointer; font-family: var(--ff-sans);
+  font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+  transition: background .3s, transform .2s;
+  border-radius: 2px;
+}
+.cart-checkout-btn:hover { background: var(--accent); transform: translateY(-1px); }
+
+/* ─── MODAL ──────────────────────────────────────────────────────────── */
+.modal-scrim {
+  position: fixed; inset: 0; background: rgba(13,12,10,0.8);
+  z-index: 1200; opacity: 0; pointer-events: none;
+  transition: opacity .35s; backdrop-filter: blur(6px);
+}
+.modal-scrim.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  position: fixed; top: 50%; left: 50%; z-index: 1201;
+  transform: translate(-50%, -50%) scale(.96);
+  width: min(900px, 96vw); max-height: 92vh; overflow-y: auto;
+  background: var(--mid); border: 1px solid var(--border);
+  border-radius: 2px;
+  transition: transform .4s cubic-bezier(.34,1.4,.64,1), opacity .3s;
+  opacity: 0; pointer-events: none;
+}
+.modal-box.open { transform: translate(-50%,-50%) scale(1); opacity: 1; pointer-events: all; }
+.modal-inner { display: grid; grid-template-columns: 1.1fr 1fr; }
+.modal-media { position: relative; overflow: hidden; aspect-ratio: auto; min-height: 520px; }
+.modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.modal-close {
+  position: absolute; top: 20px; right: 20px;
+  background: rgba(13,12,10,0.4); border: 1px solid var(--border);
+  color: var(--cream); width: 36px; height: 36px; border-radius: 50%;
+  cursor: pointer; font-size: .8rem; display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.modal-close:hover { background: var(--red); border-color: var(--red); }
+.modal-details {
+  padding: 44px 40px; display: flex; flex-direction: column; gap: 20px; justify-content: center;
+}
+.modal-eyebrow { font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+.modal-name { font-family: var(--ff-serif); font-size: 2.2rem; font-weight: 300; line-height: 1.1; letter-spacing: .02em; }
+.modal-desc { font-size: .82rem; color: rgba(244,239,230,0.55); line-height: 1.8; }
+.modal-price { font-family: var(--ff-serif); font-size: 1.8rem; font-weight: 300; color: var(--cream); }
+
+/* Stock in modal */
+.modal-stock { display: flex; align-items: center; gap: 10px; }
+.modal-stock-bar-wrap { flex: 1; height: 2px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.modal-stock-bar { height: 100%; border-radius: 2px; }
+.modal-stock-txt { font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+/* Swatches */
+.modal-swatch-label,
+.modal-size-label { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: block; }
+.swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid transparent; transition: transform .2s, border-color .2s;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch.active { border-color: var(--cream); box-shadow: 0 0 0 2px rgba(244,239,230,0.2); }
+.swatch-name { font-size: .72rem; color: rgba(244,239,230,0.4); align-self: center; margin-left: 4px; }
+
+/* Sizes */
+.size-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.sizeb {
+  min-width: 44px; height: 36px; padding: 0 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(244,239,230,0.7); border-radius: 2px;
+  cursor: pointer; font-family: var(--ff-sans); font-size: .75rem;
+  transition: all .2s; display: flex; align-items: center; justify-content: center;
+}
+.sizeb:hover:not(.sold) { background: rgba(200,240,0,0.08); border-color: rgba(200,240,0,0.4); color: var(--accent); }
+.sizeb.active { background: var(--cream); color: var(--dark); border-color: var(--cream); }
+.sizeb.sold { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions .btn { flex: 1; text-align: center; }
+.btn-accent { background: var(--accent); color: var(--dark); border: none; }
+.btn-accent:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+/* Related */
+.modal-related { border-top: 1px solid var(--border); padding: 28px 40px; }
+.related-label { font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+.related-scroll { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.related-scroll::-webkit-scrollbar { display: none; }
+.rel-item {
+  flex-shrink: 0; width: 110px; cursor: pointer;
+  transition: transform .25s;
+}
+.rel-item:hover { transform: translateY(-4px); }
+.rel-item img { width: 100%; height: 80px; object-fit: cover; display: block; border-radius: 2px; filter: grayscale(20%); transition: filter .3s; }
+.rel-item:hover img { filter: grayscale(0%); }
+.rel-item-name { font-family: var(--ff-serif); font-size: .9rem; font-weight: 300; margin-top: 6px; }
+.rel-item-price { font-size: .68rem; color: var(--muted); }
+
+/* ─── REVEAL ANIMATIONS ─────────────────────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.reveal-left { opacity: 0; transform: translateX(-28px); transition: opacity .9s ease, transform .9s ease; }
+.reveal-left.in { opacity: 1; transform: none; }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  nav { padding: 0 24px; }
+  .nav-center { display: none; }
+  .section { padding: 80px 24px; }
+  #about { grid-template-columns: 1fr; }
+  .about-left { padding: 60px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+  .about-right { min-height: 340px; }
+  .merch-grid { grid-template-columns: 1fr 1fr; }
+  .rules-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .modal-inner { grid-template-columns: 1fr; }
+  .modal-media { min-height: 280px; }
+  .hero-content { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .hero-meta { text-align: left; }
+  .cart-drawer { width: 100%; }
+}
+@media (max-width: 580px) {
+  .merch-grid { grid-template-columns: 1fr; }
+  .merch-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .merch-header-right { text-align: left; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Tag<em>Rugby</em>PH</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Tag<em>Rugby</em>PH</a>
+  <ul class="nav-center">
+    <li><a href="#about">About</a></li>
+    <li><a href="#merch">Merch</a></li>
+    <li><a href="#howtoplay">How to Play</a></li>
+    <li><a href="#join">Join Us</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-pill" id="cartBtn" onclick="toggleCart()">
+      Bag
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-media" id="heroMedia"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="hero-headline">
+      Tag<br><em>Rugby</em><br>PH
+    </h1>
+    <div class="hero-meta">
+      <p>Your school's official<br>tag rugby organization.<br>Philippines.</p>
+      <a href="#join" class="hover-grow">Join the Team →</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-band">
+  <div class="marquee-track" id="mtrack1"></div>
+</div>
+
+<!-- ACTION SHOTS -->
+<section id="action">
+  <div class="action-header section">
+    <div>
+      <span class="section-label reveal">In Motion</span>
+      <h2 class="section-title reveal">Run.<br><em>Tag.</em><br>Score.</h2>
+    </div>
+    <p class="action-sub reveal">Every match is a story of speed, instinct, and teamwork. Captured.</p>
+  </div>
+
+  <div class="hscroll-wrap" style="margin-bottom:3px;">
+    <div class="hscroll-track row-a" id="hsA"></div>
+  </div>
+  <div class="hscroll-wrap">
+    <div class="hscroll-track rev row-b" id="hsB"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left">
+    <div>
+      <span class="section-label reveal-left">Who We Are</span>
+      <h2 class="section-title reveal-left">The Spirit<br>of <em>Tag Rugby</em></h2>
+    </div>
+    <p class="reveal-left">TAGRUGBYPH is your school's premier tag rugby organization — where speed, strategy, and teamwork collide on the field. We're building the next generation of players, one tag at a time.</p>
+    <p class="reveal-left">Tag rugby is the fastest-growing non-contact sport in the Philippines. No tackling, no fear — just pure explosive athleticism and incredible team chemistry.</p>
+    <div class="about-stats reveal-left">
+      <div class="about-stat">
+        <div class="stat-n">50+</div>
+        <div class="stat-l">Members</div>
+      </div>
+      <div class="about-stat">
+        <div class="stat-n">12</div>
+        <div class="stat-l">Tournaments</div>
+      </div>
+      <div class="about-stat">
+        <div class="stat-n">3</div>
+        <div class="stat-l">Trophies</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right">
+    <div class="about-right-img"></div>
+    <div class="about-right-label">PH</div>
+  </div>
+</section>
+
+<!-- MERCH -->
+<section id="merch" class="section">
+  <div class="merch-header">
+    <div>
+      <span class="section-label reveal">Official Store</span>
+      <h2 class="section-title reveal">Merch<br><em>Drop</em></h2>
+    </div>
+    <div class="merch-header-right reveal">
+      <p>Rep the org. Look fire.<br>Wear the brand everywhere.</p>
+      <a href="#" class="hover-grow">View all items →</a>
+    </div>
+  </div>
+
+  <div class="merch-grid">
+
+    <div class="merch-card reveal hover-grow" onclick="openModal('jersey')">
+      <div class="merch-stock-line" style="width:23%;background:#fbbf24;"></div>
+      <div class="merch-card-img">
+        <span class="merch-pill hot">Best Seller</span>
+        <img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&q=80" alt="Jersey">
+      </div>
+      <div class="merch-card-body">
+        <div class="merch-card-meta">
+          <div class="merch-card-name">Game Jersey</div>
+          <div class="merch-card-price">₱ 599</div>
+        </div>
+        <div class="merch-card-sub">Breathable sublimation fabric. TAGRUGBYPH logo.</div>
+        <div class="merch-card-foot">
+          <div class="merch-stock-txt"><div class="stock-dot low"></div>Only 7 left</div>
+          <div class="merch-cta">View <span class="merch-cta-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="merch-card reveal hover-grow" onclick="openModal('shirt')">
+      <div class="merch-stock-line" style="width:80%;background:#4ade80;"></div>
+      <div class="merch-card-img">
+        <span class="merch-pill new">New Drop</span>
+        <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&q=80" alt="Tee">
+      </div>
+      <div class="merch-card-body">
+        <div class="merch-card-meta">
+          <div class="merch-card-name">Lifestyle Tee</div>
+          <div class="merch-card-price">₱ 349</div>
+        </div>
+        <div class="merch-card-sub">"TAG HARDER" chest print. 100% cotton. Unisex.</div>
+        <div class="merch-card-foot">
+          <div class="merch-stock-txt"><div class="stock-dot in"></div>In stock</div>
+          <div class="merch-cta">View <span class="merch-cta-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="merch-card reveal hover-grow" onclick="openModal('cap')">
+      <div class="merch-stock-line" style="width:20%;background:#fbbf24;"></div>
+      <div class="merch-card-img">
+        <span class="merch-pill lim">Limited</span>
+        <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&q=80" alt="Cap">
+      </div>
+      <div class="merch-card-body">
+        <div class="merch-card-meta">
+          <div class="merch-card-name">Snapback Cap</div>
+          <div class="merch-card-price">₱ 429</div>
+        </div>
+        <div class="merch-card-sub">Embroidered TRPH logo. Structured 6-panel.</div>
+        <div class="merch-card-foot">
+          <div class="merch-stock-txt"><div class="stock-dot low"></div>Almost gone — 4 left</div>
+          <div class="merch-cta">View <span class="merch-cta-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="merch-card reveal hover-grow" onclick="openModal('shorts')">
+      <div class="merch-stock-line" style="width:72%;background:#4ade80;"></div>
+      <div class="merch-card-img">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80" alt="Shorts">
+      </div>
+      <div class="merch-card-body">
+        <div class="merch-card-meta">
+          <div class="merch-card-name">Training Shorts</div>
+          <div class="merch-card-price">₱ 449</div>
+        </div>
+        <div class="merch-card-sub">Quick-dry. Built-in tag belt loops.</div>
+        <div class="merch-card-foot">
+          <div class="merch-stock-txt"><div class="stock-dot in"></div>In stock</div>
+          <div class="merch-cta">View <span class="merch-cta-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="merch-card reveal hover-grow" onclick="openModal('hoodie')">
+      <div class="merch-stock-line" style="width:25%;background:#fbbf24;"></div>
+      <div class="merch-card-img">
+        <span class="merch-pill new">New Drop</span>
+        <img src="https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=600&q=80" alt="Hoodie">
+      </div>
+      <div class="merch-card-body">
+        <div class="merch-card-meta">
+          <div class="merch-card-name">Team Hoodie</div>
+          <div class="merch-card-price">₱ 799</div>
+        </div>
+        <div class="merch-card-sub">380gsm fleece. Reflective back print.</div>
+        <div class="merch-card-foot">
+          <div class="merch-stock-txt"><div class="stock-dot low"></div>Only 5 left</div>
+          <div class="merch-cta">View <span class="merch-cta-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="merch-card reveal hover-grow" onclick="openModal('bag')">
+      <div class="merch-stock-line" style="width:88%;background:#4ade80;"></div>
+      <div class="merch-card-img">
+        <span class="merch-pill lim">Popular</span>
+        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80" alt="Bag">
+      </div>
+      <div class="merch-card-body">
+        <div class="merch-card-meta">
+          <div class="merch-card-name">Drawstring Bag</div>
+          <div class="merch-card-price">₱ 279</div>
+        </div>
+        <div class="merch-card-sub">Durable polyester. Neon TRPH logo print.</div>
+        <div class="merch-card-foot">
+          <div class="merch-stock-txt"><div class="stock-dot in"></div>In stock</div>
+          <div class="merch-cta">View <span class="merch-cta-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW TO PLAY -->
+<section id="howtoplay">
+  <span class="section-label reveal">The Sport</span>
+  <h2 class="section-title reveal">How to<br><em>Play</em></h2>
+  <div class="rules-grid">
+    <div class="rule-card reveal"><div class="rule-num">01</div><span class="rule-icon">🏷️</span><div class="rule-title">Wear Your Tags</div><div class="rule-desc">Each player wears 2 velcro tags on their hips — your lifeline. Protect them at all costs while sprinting the field.</div></div>
+    <div class="rule-card reveal"><div class="rule-num">02</div><span class="rule-icon">🏃</span><div class="rule-title">Run the Field</div><div class="rule-desc">Advance the ball by passing it backward. Use speed, agility, and clever plays to reach the try line.</div></div>
+    <div class="rule-card reveal"><div class="rule-num">03</div><span class="rule-icon">✋</span><div class="rule-title">Make the Tag</div><div class="rule-desc">Defenders stop ball carriers by snatching a tag from the belt. No tackling — pure instinct wins.</div></div>
+    <div class="rule-card reveal"><div class="rule-num">04</div><span class="rule-icon">🎯</span><div class="rule-title">Score a Try</div><div class="rule-desc">Touch the ball down past the try line. Each try = 1 point. Most tries at full time wins.</div></div>
+    <div class="rule-card reveal"><div class="rule-num">05</div><span class="rule-icon">⏱️</span><div class="rule-title">6 Tags Rule</div><div class="rule-desc">Your team gets 6 tags before possession switches. Create space, draw defenders, find the gap.</div></div>
+    <div class="rule-card reveal"><div class="rule-num">06</div><span class="rule-icon">🤝</span><div class="rule-title">Team Wins</div><div class="rule-desc">Communication, trust, and chemistry separate good teams from great ones. Tag rugby is pure team sport.</div></div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="join">
+  <div class="join-bg"></div>
+  <div class="join-overlay"></div>
+  <div class="join-content">
+    <span class="join-eyebrow reveal">Your School · Your Sport</span>
+    <h2 class="join-title reveal">Ready<br>to <em>Run?</em></h2>
+    <p class="join-sub reveal">Join TAGRUGBYPH and be part of the fastest school sports org on campus. No experience needed — just heart and hustle.</p>
+    <div class="join-btns reveal">
+      <a href="#" class="btn btn-light hover-grow">Sign Up Now</a>
+      <a href="#" class="btn btn-ghost hover-grow">Follow Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <span class="footer-brand">Tag<em>Rugby</em>PH</span>
+      <p class="footer-tagline">Your school's official tag rugby organization. Building champions, forging friendships, growing the sport one tag at a time.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#merch">Merch</a></li>
+        <li><a href="#howtoplay">How to Play</a></li>
+        <li><a href="#join">Join Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Connect</div>
+      <ul class="footer-links">
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">TikTok</a></li>
+        <li><a href="#">Email Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">Message on FB</a></li>
+        <li><a href="#">DM on Instagram</a></li>
+        <li><a href="#">tagrugbyph@school.edu.ph</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 TAGRUGBYPH. All rights reserved.</span>
+    <span class="footer-accent">Play Hard · Tag Harder</span>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="cart-scrim" id="cartScrim" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-head">
+    <div class="cart-head-title">Your Bag</div>
+    <button class="cart-close" onclick="toggleCart()">Close ✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty">
+      <div class="cart-empty-ico">🏉</div>
+      <p>Your bag is empty.<br>Explore our merch drop.</p>
+    </div>
+  </div>
+  <div class="cart-foot">
+    <div class="cart-sub-row">
+      <span class="cart-sub-label">Subtotal</span>
+      <span class="cart-sub-amount" id="cartSubtotal">₱ 0</span>
+    </div>
+    <button class="cart-checkout-btn" onclick="alert('Order confirmed! We\'ll message you shortly. 🏉')">Checkout</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-scrim" id="modalScrim" onclick="handleScrimClick(event)"></div>
+<div class="modal-box" id="modalBox">
+  <div class="modal-inner">
+    <div class="modal-media">
+      <img id="mImg" src="" alt="">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-details">
+      <div class="modal-eyebrow" id="mEye"></div>
+      <div class="modal-name" id="mName"></div>
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-price" id="mPrice"></div>
+      <div class="modal-stock">
+        <div class="stock-dot" id="mStockDot"></div>
+        <div class="modal-stock-bar-wrap"><div class="modal-stock-bar" id="mStockBar"></div></div>
+        <div class="modal-stock-txt" id="mStockTxt"></div>
+      </div>
+      <div id="swatchWrap">
+        <span class="modal-swatch-label">Colour — <span id="swatchName" style="color:var(--cream);"></span></span>
+        <div class="swatch-row" id="swatchRow"></div>
+      </div>
+      <div>
+        <span class="modal-size-label">Size</span>
+        <div class="size-row" id="sizeRow"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-accent hover-grow" onclick="addToCart()">Add to Bag</button>
+        <a href="#" class="btn btn-ghost hover-grow">Message Us</a>
+      </div>
+    </div>
+  </div>
+  <div class="modal-related">
+    <div class="related-label">You might also like</div>
+    <div class="related-scroll" id="relatedScroll"></div>
+  </div>
+</div>
+
+<script>
+// ── CURSOR ───────────────────────────────────────────────────────────────────
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('curRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function animRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  curRing.style.left=rx+'px'; curRing.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+
+// ── LOADER ───────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1800);
+});
+
+// ── PARALLAX HERO ────────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const s = window.scrollY;
+  const m = document.getElementById('heroMedia');
+  if(m) m.style.transform = `translateY(${s*0.3}px)`;
+});
+
+// ── MARQUEE ──────────────────────────────────────────────────────────────────
+const words = ['Tag Rugby PH','Play Hard','Run Fast','Tag Harder','No Contact · All Thrill','Join the Squad','Merch Available Now','Champions'];
+const track = document.getElementById('mtrack1');
+const mHTML = words.map(w=>`<span class="marquee-item">${w}<span> · </span></span>`).join('');
+track.innerHTML = mHTML + mHTML;
+
+// ── PHOTO STRIPS ─────────────────────────────────────────────────────────────
+const photos = [
+  ['https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=500&q=80','Run In'],
+  ['https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=500&q=80','Sprint'],
+  ['https://images.unsplash.com/photo-1526232761682-d26e03ac148e?w=500&q=80','Team'],
+  ['https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=500&q=80','Game Day'],
+  ['https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=500&q=80','Training'],
+  ['https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=500&q=80','Tournament'],
+  ['https://images.unsplash.com/photo-1557804506-669a67965ba0?w=500&q=80','Victory'],
+  ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80','Pass'],
+];
+function buildStrip(id, imgs) {
+  const el = document.getElementById(id);
+  const h = imgs.map(([s,c])=>`<div class="hpic"><img src="${s}" alt="${c}" loading="lazy"><div class="hpic-caption">${c}</div></div>`).join('');
+  el.innerHTML = h + h;
+}
+buildStrip('hsA', photos);
+buildStrip('hsB', [...photos].reverse());
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────────────────
+const revEls = document.querySelectorAll('.reveal, .reveal-left');
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const siblings = [...e.target.parentElement.querySelectorAll('.reveal, .reveal-left')];
+      const delay = siblings.indexOf(e.target) * 90;
+      setTimeout(() => e.target.classList.add('in'), delay);
+      ro.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+revEls.forEach(el => ro.observe(el));
+
+// ── CART ──────────────────────────────────────────────────────────────────────
+let cart = [];
+function toggleCart() {
+  const d = document.getElementById('cartDrawer');
+  const s = document.getElementById('cartScrim');
+  const open = d.classList.toggle('open');
+  s.classList.toggle('open');
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function updateCart() {
+  const total = cart.reduce((s,i)=>s+i.qty, 0);
+  const sub   = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = total;
+  badge.classList.remove('pop'); void badge.offsetWidth; if(total) badge.classList.add('pop');
+  document.getElementById('cartSubtotal').textContent = `₱ ${sub.toLocaleString()}`;
+  const body = document.getElementById('cartBody');
+  if(!cart.length) {
+    body.innerHTML = '<div class="cart-empty"><div class="cart-empty-ico">🏉</div><p>Your bag is empty.<br>Explore our merch drop.</p></div>';
+    return;
+  }
+  body.innerHTML = cart.map((item,i)=>`
+    <div class="cart-line">
+      <div class="cart-line-img"><img src="${item.img}" alt="${item.name}"></div>
+      <div class="cart-line-info">
+        <div class="cart-line-name">${item.name}</div>
+        <div class="cart-line-meta">${item.colour} · ${item.size}</div>
+        <div class="cart-line-price">${item.priceStr}</div>
+      </div>
+      <button class="cart-line-rm" onclick="removeItem(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+function removeItem(i) { cart.splice(i,1); updateCart(); }
+
+// ── MERCH DATA ────────────────────────────────────────────────────────────────
+const PRODS = {
+  jersey: {
+    img:'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=85',
+    eye:'🔥 Best Seller', name:'Official Game Jersey', price:599, priceStr:'₱ 599',
+    desc:'Our signature performance game jersey. Breathable sublimation fabric. TAGRUGBYPH crest on front, player number option on back.',
+    stock:{ level:'low', pct:23, text:'Only 7 left' },
+    colours:[{n:'Lime Green',h:'#C8F000'},{n:'Fire Red',h:'#D93D2A'},{n:'Navy',h:'#0D0C0A'},{n:'White',h:'#F4EFE6'}],
+    sizes:['XS','S','M','L','XL','XXL'], soldOut:['XS'],
+    related:['shirt','shorts','bag']
+  },
+  shirt: {
+    img:'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=85',
+    eye:'✨ New Drop', name:'Lifestyle Tee', price:349, priceStr:'₱ 349',
+    desc:'"TAG HARDER" chest print in lime on premium 100% cotton. Relaxed unisex fit — wear it off the field.',
+    stock:{ level:'in', pct:80, text:'In stock' },
+    colours:[{n:'Black',h:'#111'},{n:'White',h:'#F4EFE6'},{n:'Lime',h:'#C8F000'}],
+    sizes:['S','M','L','XL','XXL'], soldOut:[],
+    related:['jersey','cap','hoodie']
+  },
+  cap: {
+    img:'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&q=85',
+    eye:'🧢 Limited Run', name:'Snapback Cap', price:429, priceStr:'₱ 429',
+    desc:'Structured 6-panel snapback. Embroidered TRPH logo on front. Adjustable snap closure. Sells out fast.',
+    stock:{ level:'low', pct:20, text:'Almost gone — 4 left' },
+    colours:[{n:'Black / Lime',h:'#1a1a1a'},{n:'Navy / Red',h:'#1C1A16'},{n:'All White',h:'#EEE'}],
+    sizes:['One Size'], soldOut:[],
+    related:['shirt','hoodie','bag']
+  },
+  shorts: {
+    img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=85',
+    eye:'⚡ Game Ready', name:'Training Shorts', price:449, priceStr:'₱ 449',
+    desc:'Lightweight quick-dry shorts for tag rugby. Built-in tag belt loops, elastic waistband, side zip pocket.',
+    stock:{ level:'in', pct:72, text:'In stock' },
+    colours:[{n:'Black',h:'#111'},{n:'Navy',h:'#0D0C0A'},{n:'Red',h:'#D93D2A'}],
+    sizes:['S','M','L','XL'], soldOut:['XL'],
+    related:['jersey','shirt','bag']
+  },
+  hoodie: {
+    img:'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=800&q=85',
+    eye:'✨ New Drop', name:'Team Hoodie', price:799, priceStr:'₱ 799',
+    desc:'Heavy 380gsm fleece pullover. "TAGRUGBYPH" bold across the back in reflective print. Front kangaroo pocket.',
+    stock:{ level:'low', pct:25, text:'Only 5 left' },
+    colours:[{n:'Black',h:'#111'},{n:'Charcoal',h:'#333'},{n:'Navy',h:'#1C1A16'}],
+    sizes:['S','M','L','XL','XXL'], soldOut:['S'],
+    related:['shirt','cap','shorts']
+  },
+  bag: {
+    img:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=85',
+    eye:'🎒 Popular', name:'Gym Drawstring Bag', price:279, priceStr:'₱ 279',
+    desc:'Durable 210D polyester drawstring bag. Neon TRPH logo on front. Large compartment for cleats, jersey, and gear.',
+    stock:{ level:'in', pct:88, text:'In stock' },
+    colours:[{n:'Black',h:'#111'},{n:'Lime',h:'#C8F000'},{n:'Red',h:'#D93D2A'}],
+    sizes:['One Size'], soldOut:[],
+    related:['jersey','shirt','cap']
+  }
+};
+
+let currKey=null, selSize=null, selColour=null;
+
+function openModal(key) {
+  currKey=key; selSize=null; selColour=null;
+  const p = PRODS[key];
+  document.getElementById('mImg').src = p.img;
+  document.getElementById('mEye').textContent = p.eye;
+  document.getElementById('mName').textContent = p.name;
+  document.getElementById('mDesc').textContent = p.desc;
+  document.getElementById('mPrice').textContent = p.priceStr;
+
+  // Stock
+  const dot = document.getElementById('mStockDot');
+  const bar = document.getElementById('mStockBar');
+  const txt = document.getElementById('mStockTxt');
+  dot.className = `stock-dot ${p.stock.level}`;
+  txt.textContent = p.stock.text;
+  const barCol = p.stock.level==='in'?'#4ade80':p.stock.level==='low'?'#fbbf24':'#D93D2A';
+  bar.style.width = p.stock.pct+'%'; bar.style.background = barCol;
+
+  // Swatches
+  selColour = p.colours[0].n;
+  document.getElementById('swatchName').textContent = p.colours[0].n;
+  document.getElementById('swatchRow').innerHTML = p.colours.map((c,i)=>
+    `<div class="swatch ${i===0?'active':''}" style="background:${c.h};border-color:${i===0?'var(--cream)':'transparent'}"
+     onclick="selCol(this,'${c.n}')"></div>`
+  ).join('') + `<span class="swatch-name" id="swN">${p.colours[0].n}</span>`;
+
+  // Sizes
+  document.getElementById('sizeRow').innerHTML = p.sizes.map(s=>{
+    const so = p.soldOut.includes(s);
+    return `<button class="sizeb${so?' sold':''}" onclick="${so?'':'selSz(this)'}">${s}</button>`;
+  }).join('');
+
+  // Related
+  document.getElementById('relatedScroll').innerHTML = p.related.map(rk=>{
+    const r=PRODS[rk];
+    return `<div class="rel-item hover-grow" onclick="openModal('${rk}')">
+      <img src="${r.img}" alt="${r.name}">
+      <div class="rel-item-name">${r.name}</div>
+      <div class="rel-item-price">${r.priceStr}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('modalScrim').classList.add('open');
+  document.getElementById('modalBox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalScrim').classList.remove('open');
+  document.getElementById('modalBox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleScrimClick(e) { if(e.target===document.getElementById('modalScrim')) closeModal(); }
+function selSz(b) { selSize=b.textContent; document.querySelectorAll('.sizeb').forEach(x=>x.classList.remove('active')); b.classList.add('active'); }
+function selCol(b,n) {
+  selColour=n;
+  document.querySelectorAll('.swatch').forEach(x=>{ x.classList.remove('active'); x.style.borderColor='transparent'; });
+  b.classList.add('active'); b.style.borderColor='var(--cream)';
+  const sn=document.getElementById('swN'); if(sn)sn.textContent=n;
+  document.getElementById('swatchName').textContent=n;
+}
+function addToCart() {
+  if(!currKey) return;
+  const p = PRODS[currKey];
+  const size = selSize || p.sizes.find(s=>!p.soldOut.includes(s)) || p.sizes[0];
+  const colour = selColour || p.colours[0].n;
+  const ex = cart.find(i=>i.key===currKey&&i.size===size&&i.colour===colour);
+  if(ex) ex.qty++; else cart.push({key:currKey,name:p.name,img:p.img,price:p.price,priceStr:p.priceStr,size,colour,qty:1});
+  updateCart();
+  closeModal();
+  setTimeout(toggleCart, 250);
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); if(document.getElementById('cartDrawer').classList.contains('open')) toggleCart(); } });
+</script>
+</body>
+</html>
